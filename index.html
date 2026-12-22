@@ -22,6 +22,7 @@ img.logo{width:36px;height:36px;border-radius:50%;background:#fff;object-fit:con
 h2{font-size:1.1em;margin:0}.card{background:var(--c);border-radius:10px;padding:10px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
 .bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.bar h2{margin-right:auto}
 .scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:4px 8px;border-bottom:1px solid var(--l);text-align:left}th{opacity:.65}tbody tr:nth-child(even){background:#8881}tbody tr{cursor:pointer}
+.akses td+td,.akses th+th{text-align:center}.akses input{width:17px;height:17px;accent-color:#2563eb}.akses tbody tr{cursor:default}
 td button{padding:1px 6px;border:0;background:none;color:var(--p)}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:10px 0}
 .stat{display:flex;gap:10px;align-items:center;margin:0}.stat i{color:var(--p);background:#8b5cf630;padding:10px;border-radius:8px}.stat b{display:block;font-size:1.4em}
@@ -63,16 +64,16 @@ function logout(){stopCam();token='';sessionStorage.removeItem('token');loginVie
 function dark(){document.body.classList.toggle('dark');localStorage.dark=document.body.classList.contains('dark')?1:''}
 function side(){document.body.classList.toggle(innerWidth>760?'mini':'open')}
 async function start(){B=await api('boot');theme();shell();go(menus()[0]?.id)}
-const menus=()=>B.menu.filter(m=>m.aktif==='Y'&&B.perm[m.id]?.view).sort((a,b)=>a.urut-b.urut);
+const menus=()=>B.menu.filter(m=>m.aktif==='Y'&&B.perm[m.id]?.view&&B.perm[m.id].show).sort((a,b)=>a.urut-b.urut);
 const link=m=>`<a data-m="${esc(m.id)}" onclick="go('${esc(m.id)}')">${icon(m.icon)}<span>${esc(m.label)}</span></a>`;
 function shell(){let g='',h='';menus().forEach(m=>{if(m.grup!==g){g=m.grup;h+=`<small>${esc(g)}</small>`}h+=link(m)});
 $('#app').innerHTML=`<header id="top">${logo()}<b>${esc(B.setting.appName)}<br><small>${esc(B.setting.yayasan)}</small></b><button onclick="dark()">${icon('moon')}</button><button onclick="side()">${icon('bars')}</button></header>
 <aside><button onclick="side()">${icon('angles-left')}<span>${esc(B.setting.appName)}</span></button>${h}<div style="margin-top:auto"></div>
 <button onclick="dark()">${icon('moon')}<span>Mode gelap/normal</span></button><button>${icon('circle-user')}<span>${esc(B.user.nama)}</span></button><button onclick="logout()">${icon('right-from-bracket')}<span>Logout</span></button></aside>
-<main></main><nav id="nav">${menus().slice(0,5).map(link).join('')}</nav>${B.perm.scan.add?`<button id="fab" class="pri" onclick="go('scan')">${icon('qrcode')} Scan</button>`:''}`}
+<main></main><nav id="nav">${menus().slice(0,5).map(link).join('')}</nav>${B.perm.scan.add&&B.perm.scan.show?`<button id="fab" class="pri" onclick="go('scan')">${icon('qrcode')} Scan</button>`:''}`}
 async function go(m){if(!m)return;await stopCam();page=m;document.body.classList.remove('open');document.querySelectorAll('[data-m]').forEach(a=>a.classList.toggle('on',a.dataset.m===m));
 $('main').innerHTML='<div class="card">Memuat…</div>';
-if(m==='dashboard')return dash();if(m==='scan')return scanView();if(m==='laporan')return report();
+if(m==='roles')return aksesView();if(m==='dashboard')return dash();if(m==='scan')return scanView();if(m==='laporan')return report();
 const d=await api('list',{t:m});if(page!==m)return;rows=d;table($('main'),B.menu.find(x=>x.id===m).label,B.cols[m],d,m)}
 function table(el,title,cols,data,t){const p=B.perm[t]||{};
 el.innerHTML=`<div class="card"><div class="bar"><h2>${esc(title)}</h2><input placeholder="Cari data…"><button class="x">${icon('file-excel')} Excel</button>${p.add?`<button class="pri add">${icon('plus')} Add</button>`:''}</div><div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th></th></tr></thead><tbody></tbody></table></div></div>`;
@@ -125,6 +126,31 @@ try{const r=await api('scan',{qr,jenis:JN,sesi:s.value});if(page!=='scan')return
 catch(e){if(page!=='scan')return;const dup=/sudah absen|baru saja/.test(e.message);
 hasil({nama:dup?e.message.split(/ sudah absen| baru saja/)[0]:qr,status:dup?'SUDAH SCAN':'GAGAL',kegiatan:e.message,jam:''},dup?'circle-info':'circle-xmark');bunyi(dup?'dup':'err');navigator.vibrate?.([80,60,80])}
 finally{busy=false;lastAt=Date.now();$('#code')?.focus()}}
+let AK,tab='menu',role='GURU',timer,antre=Promise.resolve();
+const HAK=['view','add','edit','del'],kunci=m=>m==='users'||m==='roles';
+const ada=(m,h,r)=>!kunci(m)&&(h==='view'||(m==='scan'&&h==='add')||(!['dashboard','scan','laporan'].includes(m)&&!['WALSAN','USER','KEPKAM'].includes(r)));
+async function aksesView(){const d=await api('akses');if(page!=='roles')return;
+const list=d.menu.filter(m=>m.aktif==='Y').sort((a,b)=>a.urut-b.urut),roles=d.roles.filter(r=>r!=='ADMIN'),val={};
+roles.forEach(r=>list.forEach(m=>{const x=d.rows.find(y=>y.role===r&&y.menu===m.id);val[r+'|'+m.id]={role:r,menu:m.id,view:x?.view||'N',add:x?.add||'N',edit:x?.edit||'N',del:x?.del||'N',show:x?.show==='N'?'N':'Y'}}));
+AK={list,roles,val};gambar()}
+const cek=(on,attr,off)=>`<input type="checkbox" ${on?'checked':''} ${off?'disabled':attr}>`;
+function gambar(){const{list,roles,val}=AK;let head,body='',info;
+if(tab==='menu'){info='Centang role yang boleh melihat menu/submenu. Menu hanya tampil jika role juga punya hak <b>Lihat</b> pada halamannya (tab Hak Akses). Admin selalu punya akses.';
+head=['Menu','admin',...roles.map(r=>r.toLowerCase())];
+const sel=ms=>'<td>'+cek(true,'',true)+'</td>'+roles.map(r=>{const k=ms.filter(m=>!kunci(m.id));return`<td>${cek(k.length&&k.every(m=>val[r+'|'+m.id].show==='Y'),`data-r="${r}" data-m="${esc(k.map(m=>m.id).join())}"`,!k.length)}</td>`}).join('');
+let g='';list.forEach(m=>{if(m.grup&&m.grup!==g){g=m.grup;body+=`<tr><td><b>${esc(g)}</b></td>${sel(list.filter(x=>x.grup===g))}</tr>`}
+body+=`<tr><td>${m.grup?'&emsp;• '+esc(m.label):'<b>'+esc(m.label)+'</b>'}</td>${sel([m])}</tr>`})}
+else{info='Admin selalu akses penuh. Halaman User dan Hak Akses hanya untuk admin. Tanpa <b>Lihat</b>, halaman tidak bisa dibuka. Walsan, user, dan kepkam tidak bisa mengubah data.';
+head=['Halaman','Lihat','Tambah','Ubah','Hapus'];
+body=list.map(m=>`<tr><td>${esc(m.label)}</td>${HAK.map(h=>`<td>${ada(m.id,h,role)?cek(val[role+'|'+m.id][h]==='Y',`data-m="${esc(m.id)}" data-h="${h}"`):'-'}</td>`).join('')}</tr>`).join('')}
+$('main').innerHTML=`<div class="card"><div class="bar"><h2>${icon('user-shield')} Hak Akses &amp; Tampilan Menu</h2><button data-t="menu" class="${tab==='menu'?'pri':''}">Tampilan Menu</button><button data-t="hak" class="${tab==='hak'?'pri':''}">Hak Akses (Lihat / Tambah / Ubah / Hapus)</button></div>
+${tab==='hak'?`<p>Role: <select id="rl">${roles.map(r=>`<option value="${r}" ${r===role?'selected':''}>${r.toLowerCase()}</option>`).join('')}</select></p>`:''}<p style="opacity:.7">${info}</p><div class="scroll"><table class="akses"><thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;gambar()});
+if(tab==='hak')rl.onchange=()=>{role=rl.value;gambar()};
+$('.akses').onchange=e=>{const c=e.target,{m,r,h}=c.dataset,v=c.checked?'Y':'N';
+if(h){const o=val[role+'|'+m];o[h]=v;if(h==='view'&&v==='N')HAK.forEach(k=>o[k]='N');if(h!=='view'&&v==='Y')o.view='Y'}else m.split(',').forEach(id=>val[r+'|'+id].show=v);
+const y=scrollY;gambar();scrollTo(0,y);simpan()}}
+function simpan(){clearTimeout(timer);const val=AK.val;timer=setTimeout(()=>{antre=antre.then(()=>api('saveAkses',{rows:Object.values(val)})).then(()=>toast('Tersimpan'),e=>toast('Gagal menyimpan: '+e.message,false))},800)}
 async function stopCam(){const c=cam;cam=null;if(c)try{await c.stop()}catch{}}
 if(localStorage.dark)document.body.classList.add('dark');
 (async()=>{B.setting=await api('public');theme();token?start():loginView()})();
