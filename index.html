@@ -130,8 +130,8 @@ catch(e){if(page!=='scan')return;const dup=/sudah absen|baru saja/.test(e.messag
 hasil({nama:dup?e.message.split(/ sudah absen| baru saja/)[0]:qr,status:dup?'SUDAH SCAN':'GAGAL',kegiatan:e.message,jam:''},dup?'circle-info':'circle-xmark');bunyi(dup?'dup':'err');navigator.vibrate?.([80,60,80])}
 finally{busy=false;lastAt=Date.now();$('#code')?.focus()}}
 let AK,tab='menu',role='GURU',timer,antre=Promise.resolve();
-const HAK=['view','add','edit','del'],kunci=m=>m==='users'||m==='roles';
-const ada=(m,h,r)=>!kunci(m)&&(h==='view'||(m==='scan'&&h==='add')||(!['dashboard','scan','laporan'].includes(m)&&!['WALSAN','USER','KEPKAM'].includes(r)));
+const HAK=['view','add','edit','del'],kunci=(m,r)=>m==='roles'||(m==='users'&&['WALSAN','USER','KEPKAM'].includes(r));
+const ada=(m,h,r)=>!kunci(m,r)&&(h==='view'||(m==='scan'&&h==='add')||(!['dashboard','scan','laporan'].includes(m)&&!['WALSAN','USER','KEPKAM'].includes(r)));
 async function aksesView(){const d=await api('akses');if(page!=='roles')return;
 const list=d.menu.filter(m=>m.aktif==='Y').sort((a,b)=>a.urut-b.urut),roles=d.roles.filter(r=>r!=='ADMIN'),val={};
 roles.forEach(r=>list.forEach(m=>{const x=d.rows.find(y=>y.role===r&&y.menu===m.id);val[r+'|'+m.id]={role:r,menu:m.id,view:x?.view||'N',add:x?.add||'N',edit:x?.edit||'N',del:x?.del||'N',show:x?.show==='N'?'N':'Y'}}));
@@ -140,10 +140,10 @@ const cek=(on,attr,off)=>`<input type="checkbox" ${on?'checked':''} ${off?'disab
 function gambar(){const{list,roles,val}=AK;let head,body='',info;
 if(tab==='menu'){info='Centang role yang boleh melihat menu/submenu. Menu hanya tampil jika role juga punya hak <b>Lihat</b> pada halamannya (tab Hak Akses). Admin selalu punya akses.';
 head=['Menu','admin',...roles.map(r=>r.toLowerCase())];
-const sel=ms=>'<td>'+cek(true,'',true)+'</td>'+roles.map(r=>{const k=ms.filter(m=>!kunci(m.id));return`<td>${cek(k.length&&k.every(m=>val[r+'|'+m.id].show==='Y'),`data-r="${r}" data-m="${esc(k.map(m=>m.id).join())}"`,!k.length)}</td>`}).join('');
+const sel=ms=>'<td>'+cek(true,'',true)+'</td>'+roles.map(r=>{const k=ms.filter(m=>!kunci(m.id,r));return`<td>${cek(k.length&&k.every(m=>val[r+'|'+m.id].show==='Y'),`data-r="${r}" data-m="${esc(k.map(m=>m.id).join())}"`,!k.length)}</td>`}).join('');
 let g='';list.forEach(m=>{if(m.grup&&m.grup!==g){g=m.grup;body+=`<tr><td><b>${esc(g)}</b></td>${sel(list.filter(x=>x.grup===g))}</tr>`}
 body+=`<tr><td>${m.grup?'&emsp;• '+esc(m.label):'<b>'+esc(m.label)+'</b>'}</td>${sel([m])}</tr>`})}
-else{info='Admin selalu akses penuh. Halaman User dan Hak Akses hanya untuk admin. Tanpa <b>Lihat</b>, halaman tidak bisa dibuka. Walsan, user, dan kepkam tidak bisa mengubah data.';
+else{info='Admin selalu akses penuh. Halaman Hak Akses hanya untuk admin. Akun admin tidak terlihat oleh role lain. Tanpa <b>Lihat</b>, halaman tidak bisa dibuka. Walsan, user, dan kepkam tidak bisa mengubah data.';
 head=['Halaman','Lihat','Tambah','Ubah','Hapus'];
 body=list.map(m=>`<tr><td>${esc(m.label)}</td>${HAK.map(h=>`<td>${ada(m.id,h,role)?cek(val[role+'|'+m.id][h]==='Y',`data-m="${esc(m.id)}" data-h="${h}"`):'-'}</td>`).join('')}</tr>`).join('')}
 $('main').innerHTML=`<div class="card"><div class="bar"><h2>${icon('user-shield')} Hak Akses &amp; Tampilan Menu</h2><button data-t="menu" class="${tab==='menu'?'pri':''}">Tampilan Menu</button><button data-t="hak" class="${tab==='hak'?'pri':''}">Hak Akses (Lihat / Tambah / Ubah / Hapus)</button></div>
