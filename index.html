@@ -7,13 +7,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--p:#6d28d9;--bg:#f3f4f8;--c:#fff;--t:#1f2937;--l:#e5e7eb;--f:Arial;--z:14px}
+:root{--p:#6d28d9;--s1:#6d28d9;--s2:#3b1578;--btn:#6d28d9;--btnt:#fff;--bg:#f3f4f8;--c:#fff;--t:#1f2937;--l:#e5e7eb;--f:Arial;--z:14px}
 body.dark{--bg:#111827;--c:#1f2937;--t:#e5e7eb;--l:#374151}
 *{box-sizing:border-box;font-family:var(--f),sans-serif}i[class*=fa-]{font-family:"Font Awesome 6 Free"}
 body{margin:0;background:var(--bg);color:var(--t);font-size:var(--z)}
 button,input,select{font-size:inherit;padding:7px 10px;border:1px solid var(--l);border-radius:8px;background:var(--c);color:var(--t)}
-button{cursor:pointer}.pri{background:var(--p);color:#fff;border-color:var(--p)}
-aside{position:fixed;inset:0 auto 0 0;width:230px;background:linear-gradient(var(--p),#3b1578);color:#fff;display:flex;flex-direction:column;padding:8px;overflow:auto}
+button{cursor:pointer}.pri{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+aside{position:fixed;inset:0 auto 0 0;width:230px;background:linear-gradient(var(--s1),var(--s2));color:#fff;display:flex;flex-direction:column;padding:8px;overflow:auto}
 aside a,aside button{display:flex;gap:12px;align-items:center;padding:9px 12px;border:0;border-radius:8px;background:none;color:#fff;cursor:pointer;text-align:left;font-weight:bold}
 aside a.on,aside a:hover{background:#ffffff30}aside small{opacity:.65;padding:8px 12px 2px}aside a i{width:18px;text-align:center}
 main{margin-left:230px;padding:10px;padding-bottom:80px}
@@ -23,6 +23,7 @@ h2{font-size:1.1em;margin:0}.card{background:var(--c);border-radius:10px;padding
 .bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.bar h2{margin-right:auto}
 .scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:4px 8px;border-bottom:1px solid var(--l);text-align:left}th{opacity:.65}tbody tr:nth-child(even){background:#8881}tbody tr{cursor:pointer}
 .akses td+td,.akses th+th{text-align:center}.akses input{width:17px;height:17px;accent-color:#2563eb}.akses tbody tr{cursor:default}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;align-items:start}label.wr{display:flex;justify-content:space-between;align-items:center}label.wr input{width:64px;height:32px;padding:2px}
 td button{padding:1px 6px;border:0;background:none;color:var(--p)}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:10px 0}
 .stat{display:flex;gap:10px;align-items:center;margin:0}.stat i{color:var(--p);background:#8b5cf630;padding:10px;border-radius:8px}.stat b{display:block;font-size:1.4em}
@@ -31,14 +32,14 @@ label{display:block;margin:6px 0}label input{width:100%}
 #top,#nav,#fab{display:none}#login{max-width:320px;margin:12vh auto;text-align:center}#login input{width:100%}
 #msg{position:fixed;top:12px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:8px;color:#fff;z-index:9;display:none}
 #cam{max-width:420px;margin:8px auto;border-radius:12px;overflow:hidden}
-.hero{display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,var(--p),#3b1578);color:#fff;padding:14px;border-radius:14px}.hero .logo{width:52px;height:52px}.hero b{margin-left:auto;font-size:1.5em;font-variant-numeric:tabular-nums}
+.hero{display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,var(--s1),var(--s2));color:#fff;padding:14px;border-radius:14px}.hero .logo{width:52px;height:52px}.hero b{margin-left:auto;font-size:1.5em;font-variant-numeric:tabular-nums}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.acts button{flex:1 1 120px;padding:12px;font-weight:bold}.acts i{display:block;font-size:22px;margin-bottom:4px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}#res{text-align:center;border:2px solid var(--l)}#res i{font-size:36px}#res h1{margin:8px 0;font-size:1.8em;overflow-wrap:anywhere}
 em{font-style:normal;font-weight:bold;color:#fff;border-radius:20px;padding:3px 12px}#his{list-style:none;padding:0;max-height:65vh;overflow:auto}#his li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--l)}#his small{display:block;opacity:.65}
 @media(max-width:760px){
 aside{display:none;width:250px;z-index:5}.open aside{display:flex}.mini aside{width:250px}.mini aside span,.mini aside small{display:inline}
 main,.mini main{margin:0;padding-bottom:110px}
-#top{display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:4;background:var(--p);color:#fff;padding:10px}#top b{margin-right:auto}
+#top{display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:4;background:var(--s1);color:#fff;padding:10px}#top b{margin-right:auto}
 #nav{display:flex;position:fixed;inset:auto 0 0 0;background:var(--c);justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:4}
 #nav a{text-align:center;font-size:11px}#nav i{display:block;color:var(--p);background:#8b5cf625;padding:9px 14px;border-radius:12px;font-size:18px;margin-bottom:3px}
 #fab{display:block;position:fixed;right:14px;bottom:90px;border-radius:30px;padding:13px 20px;z-index:4}
@@ -54,7 +55,9 @@ async function api(a,d={}){
   if(!r.ok){if(r.error==='SESI_HABIS'){logout()}throw Error(r.error)}return r.data}
 function toast(t,ok=true){const m=$('#msg');m.textContent=t;m.style.background=ok?'#15803d':'#dc2626';m.style.display='block';clearTimeout(m.h);m.h=setTimeout(()=>m.style.display='none',3000)}
 onunhandledrejection=e=>toast(e.reason.message,false);
-function theme(){const s=B.setting,r=document.documentElement.style;r.setProperty('--p',s.warna||'#6d28d9');r.setProperty('--f',s.font||'Arial');r.setProperty('--z',(s.ukuran||14)+'px');document.title=s.appName||'SANTRI App'}
+const DEF={appName:'SANTRI App',yayasan:'Ash-Shiddiqiyyah',logo:'',warna:'#6d28d9',side1:'#6d28d9',side2:'#3b1578',btn:'#6d28d9',btnTeks:'#ffffff',bg:'#f3f4f8',card:'#ffffff',teks:'#1f2937',font:'Arial',ukuran:'14'};
+function theme(v=B.setting){const s={...DEF,...v},r=document.documentElement.style;
+Object.entries({p:s.warna,s1:s.side1,s2:s.side2,btn:s.btn,btnt:s.btnTeks,bg:s.bg,c:s.card,t:s.teks,f:s.font,z:s.ukuran+'px'}).forEach(([k,x])=>r.setProperty('--'+k,x));document.title=s.appName}
 const logo=()=>B.setting.logo?`<img class="logo" src="${esc(B.setting.logo)}">`:'<i class="fa-solid fa-mosque fa-2x"></i>';
 const icon=n=>`<i class="fa-solid fa-${esc(n)}"></i>`;
 function loginView(){$('#app').innerHTML=`<form id="login" class="card">${logo()}<h2>${esc(B.setting.appName||'SANTRI App')}</h2><p>${esc(B.setting.yayasan)}</p>
@@ -71,9 +74,9 @@ $('#app').innerHTML=`<header id="top">${logo()}<b>${esc(B.setting.appName)}<br><
 <aside><button onclick="side()">${icon('angles-left')}<span>${esc(B.setting.appName)}</span></button>${h}<div style="margin-top:auto"></div>
 <button onclick="dark()">${icon('moon')}<span>Mode gelap/normal</span></button><button>${icon('circle-user')}<span>${esc(B.user.nama)}</span></button><button onclick="logout()">${icon('right-from-bracket')}<span>Logout</span></button></aside>
 <main></main><nav id="nav">${menus().slice(0,5).map(link).join('')}</nav>${B.perm.scan.add&&B.perm.scan.show?`<button id="fab" class="pri" onclick="go('scan')">${icon('qrcode')} Scan</button>`:''}`}
-async function go(m){if(!m)return;await stopCam();page=m;document.body.classList.remove('open');document.querySelectorAll('[data-m]').forEach(a=>a.classList.toggle('on',a.dataset.m===m));
+async function go(m){if(!m)return;await stopCam();theme();page=m;document.body.classList.remove('open');document.querySelectorAll('[data-m]').forEach(a=>a.classList.toggle('on',a.dataset.m===m));
 $('main').innerHTML='<div class="card">Memuat…</div>';
-if(m==='roles')return aksesView();if(m==='dashboard')return dash();if(m==='scan')return scanView();if(m==='laporan')return report();
+if(m==='setting')return settingView();if(m==='roles')return aksesView();if(m==='dashboard')return dash();if(m==='scan')return scanView();if(m==='laporan')return report();
 const d=await api('list',{t:m});if(page!==m)return;rows=d;table($('main'),B.menu.find(x=>x.id===m).label,B.cols[m],d,m)}
 function table(el,title,cols,data,t){const p=B.perm[t]||{};
 el.innerHTML=`<div class="card"><div class="bar"><h2>${esc(title)}</h2><input placeholder="Cari data…"><button class="x">${icon('file-excel')} Excel</button>${p.add?`<button class="pri add">${icon('plus')} Add</button>`:''}</div><div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th></th></tr></thead><tbody></tbody></table></div></div>`;
@@ -151,6 +154,27 @@ $('.akses').onchange=e=>{const c=e.target,{m,r,h}=c.dataset,v=c.checked?'Y':'N';
 if(h){const o=val[role+'|'+m];o[h]=v;if(h==='view'&&v==='N')HAK.forEach(k=>o[k]='N');if(h!=='view'&&v==='Y')o.view='Y'}else m.split(',').forEach(id=>val[r+'|'+id].show=v);
 const y=scrollY;gambar();scrollTo(0,y);simpan()}}
 function simpan(){clearTimeout(timer);const val=AK.val;timer=setTimeout(()=>{antre=antre.then(()=>api('saveAkses',{rows:Object.values(val)})).then(()=>toast('Tersimpan'),e=>toast('Gagal menyimpan: '+e.message,false))},800)}
+const TEMA={Ungu:['#6d28d9','#3b1578'],Hijau:['#047857','#064e3b'],Biru:['#1d4ed8','#172554'],Marun:['#9f1239','#4c0519'],Toska:['#0f766e','#134e4a'],Hitam:['#374151','#030712']};
+const WARNA={warna:'Tema (ikon & aksen)',side1:'Sidebar/header atas',side2:'Sidebar bawah',btn:'Tombol',btnTeks:'Teks tombol',bg:'Latar halaman',card:'Latar kartu',teks:'Teks'};
+function settingView(){let f={...DEF,...B.setting};const edit=B.perm.setting.edit;
+const gbr=()=>{$('#pv').innerHTML=f.logo?`<img src="${esc(f.logo)}" style="max-width:110px;max-height:110px">`:icon('image')+' Belum ada logo'};
+const isi=()=>{$('main').innerHTML=`<form id="st"><div class="bar"><h2>${icon('gear')} Pengaturan Aplikasi</h2>${edit?`<button type="button" id="rs">Warna bawaan</button><button class="pri">${icon('floppy-disk')} Simpan</button>`:''}</div>
+<div class="set"><div class="card"><h2>Identitas</h2><div id="pv"></div><label>Upload logo<input type="file" id="fl" accept="image/*"></label><button type="button" id="hl">Hapus logo</button>
+<label>Nama aplikasi<input name="appName" value="${esc(f.appName)}" required></label><label>Perusahaan/yayasan<input name="yayasan" value="${esc(f.yayasan)}"></label>
+<label>Jenis huruf <select name="font">${['Arial','Verdana','Tahoma','Trebuchet MS','Georgia','Times New Roman'].map(x=>`<option ${x===f.font?'selected':''}>${x}</option>`)}</select></label>
+<label>Besar huruf <select name="ukuran">${[12,13,14,15,16,18].map(x=>`<option ${x==f.ukuran?'selected':''}>${x}</option>`)}</select></label></div>
+<div class="card"><h2>Tema siap pakai</h2><p class="bar">${Object.entries(TEMA).map(([n,[x]])=>`<button type="button" data-tm="${n}" style="background:${x};color:#fff">${n}</button>`).join('')}</p>
+<h2>Warna</h2>${Object.entries(WARNA).map(([k,l])=>`<label class="wr">${l}<input type="color" name="${k}" value="${esc(f[k])}"></label>`).join('')}<button type="button" class="pri">Contoh tombol</button></div></div></form>`;
+gbr();
+st.oninput=e=>{if(e.target.name){f[e.target.name]=e.target.value;theme(f)}};
+document.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{const[x,y]=TEMA[b.dataset.tm];Object.assign(f,{warna:x,btn:x,side1:x,side2:y});theme(f);isi()});
+if(edit)$('#rs').onclick=()=>{Object.keys(WARNA).forEach(k=>f[k]=DEF[k]);theme(f);isi()};
+$('#hl').onclick=()=>{f.logo='';gbr()};
+$('#fl').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{f.logo=await kecilkan(file);gbr()}catch{toast('File gambar tidak bisa dibaca',false)}};
+st.onsubmit=async e=>{e.preventDefault();if(!edit)return;const b=e.submitter;b.disabled=true;try{B.setting=await api('saveSetting',{row:f});shell();go('setting');toast('Pengaturan tersimpan')}catch(x){toast(x.message,false)}finally{b.disabled=false}}};isi()}
+async function kecilkan(file){const img=await createImageBitmap(file);
+for(let max=200;max>=50;max-=30){const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k)||1;c.height=Math.round(img.height*k)||1;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const u=c.toDataURL('image/png');if(u.length<45000)return u}
+throw Error('besar')}
 async function stopCam(){const c=cam;cam=null;if(c)try{await c.stop()}catch{}}
 if(localStorage.dark)document.body.classList.add('dark');
 (async()=>{B.setting=await api('public');theme();token?start():loginView()})();
