@@ -87,11 +87,11 @@ q('input').oninput=draw;draw();
 q('.x').onclick=()=>{const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(shown.map(r=>Object.fromEntries(cols.filter(c=>c!=='password').map(c=>[c,r[c]])))),'Data');XLSX.writeFile(w,title+'.xlsx')};
 if(p.add)q('.add').onclick=()=>form(t);
 q('tbody').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;const r=shown[tr.dataset.i],a=e.target.closest('button')?.dataset.a;a==='e'?form(t,r):a==='d'?del(t,r.id):detail(t,r,cols)}}
-function form(t,r){const d=$('#dlg');d.innerHTML=`<form><h2>${r?'Edit':'Tambah'} ${esc(t)}</h2>${B.cols[t].map(c=>c==='role'&&t==='users'?`<label>role<select name="role">${B.roles.map(x=>`<option ${x===r?.role?'selected':''}>${x}</option>`).join('')}</select></label>`:`<label>${c}<input name="${c}" value="${esc(r?.[c])}" type="${c==='password'?'password':c==='tanggal'?'date':c==='warna'?'color':'text'}" ${c==='id'&&r?'readonly':''} ${c==='jam'?'placeholder="HH:mm"':c==='ref'?'placeholder="Walsan/User: ID santri (pisah koma). Kepkam: nama kamar"':''}></label>`).join('')}<button class="pri">Simpan</button> <button type="button" onclick="dlg.close()">Batal</button></form>`;
+function form(t,r){if(t==='izin')return formIzin(r);const d=$('#dlg');d.innerHTML=`<form><h2>${r?'Edit':'Tambah'} ${esc(t)}</h2>${B.cols[t].map(c=>c==='role'&&t==='users'?`<label>role<select name="role">${B.roles.map(x=>`<option ${x===r?.role?'selected':''}>${x}</option>`).join('')}</select></label>`:`<label>${c}<input name="${c}" value="${esc(r?.[c])}" type="${c==='password'?'password':c==='tanggal'?'date':c==='warna'?'color':'text'}" ${c==='id'&&r?'readonly':''} ${c==='jam'?'placeholder="HH:mm"':c==='ref'?'placeholder="Walsan/User: ID santri (pisah koma). Kepkam: nama kamar"':''}></label>`).join('')}<button class="pri">Simpan</button> <button type="button" onclick="dlg.close()">Batal</button></form>`;
 d.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await api('save',{t,oldId:r?.id,row:Object.fromEntries(new FormData(e.target))});d.close();toast('Tersimpan');if(t==='setting'||t==='menu')start();else go(page)}catch(x){alert(x.message)}finally{b.disabled=false}};d.showModal()}
 async function del(t,id){if(!confirm('Hapus data ini?'))return;await api('del',{t,id});$('#dlg').close();toast('Dihapus');go(page)}
 async function detail(t,r,cols){const d=$('#dlg'),p=B.perm[t]||{};
-d.innerHTML=`<div class="bar"><h2>Detail</h2>${p.edit?`<button id="de">${icon('pen')}</button>`:''}${p.del?`<button id="dd">${icon('trash')}</button>`:''}<button onclick="dlg.close()">${icon('xmark')}</button></div>${cols.filter(c=>c!=='password').map(c=>`<div><b>${esc(c)}</b>: ${esc(r[c])}</div>`).join('')}<div id="qr" style="margin:10px 0;background:#fff;padding:8px;width:max-content"></div><div id="sub" class="scroll"></div>`;
+d.innerHTML=`<div class="bar"><h2>Detail</h2>${p.edit?`<button id="de">${icon('pen')}</button>`:''}${p.del?`<button id="dd">${icon('trash')}</button>`:''}<button onclick="dlg.close()">${icon('xmark')}</button></div>${cols.filter(c=>c!=='password'&&(t!=='izin'||r[c])).map(c=>`<div><b>${esc(c)}</b>: ${esc(r[c])}</div>`).join('')}<div id="qr" style="margin:10px 0;background:#fff;padding:8px;width:max-content"></div><div id="sub" class="scroll"></div>`;
 if(p.edit)$('#de').onclick=()=>form(t,r);if(p.del)$('#dd').onclick=()=>del(t,r.id);d.showModal();
 if(t==='santri'||t==='guru')new QRCode($('#qr'),{text:r.id,width:120,height:120});else $('#qr').remove();
 if(['santri','guru','acara'].includes(t)&&(B.perm.absensi.view||B.perm.laporan.view)){const a=(await api('list',{t:'absensi'})).filter(x=>t==='acara'?x.jenis==='ACARA'&&x.kegiatan===r.nama&&x.tanggal===r.tanggal:x.qr===r.id);
@@ -175,6 +175,19 @@ st.onsubmit=async e=>{e.preventDefault();if(!edit)return;const b=e.submitter;b.d
 async function kecilkan(file){const img=await createImageBitmap(file);
 for(let max=200;max>=50;max-=30){const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k)||1;c.height=Math.round(img.height*k)||1;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const u=c.toDataURL('image/png');if(u.length<45000)return u}
 throw Error('besar')}
+async function formIzin(r){const d=$('#dlg');let st=[];try{st=await api('list',{t:'santri'})}catch{}
+const v=k=>esc(r?.[k]),inp=(k,l,type='text',x='')=>`<label>${l}<input name="${k}" type="${type}" value="${type==='datetime-local'?v(k).replace(' ','T'):v(k)}" ${x}></label>`;
+const pilih=(k,l,a)=>`<label>${l} <select name="${k}">${a.map(o=>`<option ${o===r?.[k]?'selected':''}>${o}</option>`).join('')}</select></label>`;
+d.innerHTML=`<form><h2>${r?'Edit':'Tambah'} perijinan</h2><input type="hidden" name="id" value="${v('id')}">
+${inp('santri','Santri (ketik nama atau ID)','text','list="ds" required autocomplete="off"')}<datalist id="ds">${st.map(s=>`<option value="${esc(s.id)}">${esc(s.nama)} ${esc(s.kelas)}</option>`).join('')}</datalist>
+${pilih('jenis','Jenis ijin',['PULANG BIASA','PULANG SAKIT','KELUAR KAMAR'])}${inp('alasan','Alasan','text','required')}
+${inp('tgl_izin','Tanggal dan jam ijin','datetime-local','required')}${inp('tgl_rencana_kembali','Rencana kembali','datetime-local','required')}${inp('tgl_aktual_kembali','Aktual kembali','datetime-local')}
+<fieldset id="ukp"><legend>Data kesehatan (UKP)</legend>${inp('tgl_masuk_ukp','Masuk UKP','datetime-local')}${inp('keluhan','Keluhan')}${inp('tensi','Tensi (mis. 110/70)')}${inp('suhu','Suhu (°C)','number','step="0.1"')}${inp('obat_pertama','Pemberian obat pertama')}${pilih('rujuk_dokter','Rujuk ke dokter',['TIDAK','YA'])}${inp('diagnosa_dokter','Diagnosa dokter')}${inp('tgl_sehat','Tanggal sehat','datetime-local')}</fieldset>
+<button class="pri">Simpan</button> <button type="button" onclick="dlg.close()">Batal</button></form>`;
+const f=d.querySelector('form'),cek=()=>ukp.hidden=f.jenis.value!=='PULANG SAKIT';f.jenis.onchange=cek;cek();
+f.onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;const row=Object.fromEntries(new FormData(f));Object.keys(row).forEach(k=>{if(k.startsWith('tgl_'))row[k]=row[k].replace('T',' ')});
+try{await api('save',{t:'izin',oldId:r?.id,row});d.close();toast('Tersimpan');go('izin')}catch(x){alert(x.message)}finally{b.disabled=false}};
+if(!d.open)d.showModal()}
 async function stopCam(){const c=cam;cam=null;if(c)try{await c.stop()}catch{}}
 if(localStorage.dark)document.body.classList.add('dark');
 (async()=>{B.setting=await api('public');theme();token?start():loginView()})();
