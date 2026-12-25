@@ -24,6 +24,7 @@ h2{font-size:1.1em;margin:0}.card{background:var(--c);border-radius:10px;padding
 .scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:4px 8px;border-bottom:1px solid var(--l);text-align:left}th{opacity:.65}tbody tr:nth-child(even){background:#8881}tbody tr{cursor:pointer}
 .akses td+td,.akses th+th{text-align:center}.akses input{width:17px;height:17px;accent-color:#2563eb}.akses tbody tr{cursor:default}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;align-items:start}label.wr{display:flex;justify-content:space-between;align-items:center}label.wr input{width:64px;height:32px;padding:2px}
+#du{max-height:220px;overflow:auto;border:1px solid var(--l);border-radius:8px}#du button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--l);border-radius:0}#du small{display:block;opacity:.65}#du p{margin:8px 10px}
 td button{padding:1px 6px;border:0;background:none;color:var(--p)}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:10px 0}
 .stat{display:flex;gap:10px;align-items:center;margin:0}.stat i{color:var(--p);background:#8b5cf630;padding:10px;border-radius:8px}.stat b{display:block;font-size:1.4em}
@@ -189,7 +190,7 @@ const inp=(k,l,type='text',a='',def='')=>`<label>${l}<input name="${k}" type="${
 const pil=(k,l,a)=>`<label>${l} <select name="${k}">${a.map(v=>`<option ${String(v)===String(x[k])?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
 const isi={perizinan:()=>pil('jenis','Jenis perizinan',o.jenisizin.map(j=>j.jenis))+'<p id="info" class="card"></p>'+`<div id="kel">${pil('keluarga','Keluarga',[])}</div><div id="waf">${inp('tgl_wafat','Tanggal wafat','date')}</div>`+inp('alasan','Alasan / alamat RS')+inp('tgl_izin','Tanggal izin','datetime-local','required',kini)+inp('jml_hari','Jumlah hari (Sakit: boleh kosong sampai sembuh)','number','min="0" step="1"')+inp('tgl_rencana_kembali','Rencana kembali (otomatis)','datetime-local','readonly')+inp('tgl_aktual_kembali','Aktual kembali','datetime-local')+'<label>Foto bukti<input type="file" id="ft" accept="image/*"></label>',
 ukp:()=>inp('tgl_masuk','Tanggal/jam masuk','datetime-local','required',kini)+inp('keluhan','Keluhan','text','required')+inp('tensi','Tensi')+inp('suhu','Suhu (°C)','number','step="0.1"')+inp('pemberian_obat_pertama','Pemberian obat pertama')+pil('rujuk_ke_dokter','Rujuk ke dokter',['TIDAK','YA'])+inp('diagnosa_dokter','Diagnosa dokter')+inp('tgl_sehat','Tanggal sehat','datetime-local')+inp('keterangan','Keterangan'),
-rekam:()=>inp('tgl_jam','Tanggal/jam','datetime-local','required',kini)+pil('uraian','Uraian',o.akhlak.map(a=>a.uraian))+inp('kategori','Kategori','text','readonly')+inp('jenis','Jenis','text','readonly')+inp('nilai','Nilai','text','readonly')};
+rekam:()=>inp('tgl_jam','Tanggal/jam','datetime-local','required',kini)+inp('uraian','Uraian','search','required autocomplete="off" placeholder="Ketik untuk mencari uraian…"')+'<div id="du" hidden></div>'+inp('kategori','Kategori','text','readonly')+inp('jenis','Jenis','text','readonly')+inp('nilai','Nilai','text','readonly')};
 d.innerHTML=`<form><h2>${icon(FORM[t][0])} ${r?'Edit':'Tambah'} ${FORM[t][1]}</h2><input type="hidden" name="id" value="${esc(x.id)}">
 ${inp('idsantri','ID santri (ketik, scanner, atau kamera)','text','list="ds" required autocomplete="off"')}<datalist id="ds">${o.santri.map(s=>`<option value="${esc(s.id)}">${esc(s.nama)}</option>`).join('')}</datalist>
 ${page==='scan'?'':`<button type="button" id="sq">${icon('qrcode')} Scan QR santri</button><div id="cam2"></div>`}${inp('nama_santri','Nama santri','text','readonly')}${isi[t]()}<button class="pri">Simpan</button> <button type="button" onclick="dlg.close()">Batal</button></form>`;
@@ -201,7 +202,15 @@ info.innerHTML=`${esc(j.keterangan)}<br><b>Bukti:</b> ${esc(j.bukti)}`;kel.hidde
 if(F.keluarga.dataset.j!==j.jenis){const lama=F.keluarga.value||x.keluarga;F.keluarga.innerHTML=kl.map(k=>`<option ${k===lama?'selected':''}>${esc(k)}</option>`).join('');if(F.keluarga.dataset.j!==undefined||!r)F.jml_hari.value=j.jenis==='Sakit'?'':j.maks_hari||1;F.keluarga.dataset.j=j.jenis}
 const dasar=j.jenis==='Wafat'?F.tgl_wafat.value&&F.tgl_wafat.value+F.tgl_izin.value.slice(10):F.tgl_izin.value,m=Date.parse(dasar+'Z'),n=F.jml_hari.value;
 const k=m&&n!==''?new Date(m+n*864e5).toISOString().slice(0,16):'';F.tgl_rencana_kembali.value=!k||+n?k:k.slice(0,10)+'T23:59'}};
-f.oninput=hitung;hitung();F.idsantri.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();hitung()}};
+f.oninput=hitung;hitung();
+if(t==='rekam'){const u=F.uraian,box=f.querySelector('#du');
+const tampil=kata=>{const q=kata.trim().toLowerCase(),l=o.akhlak.filter(a=>`${a.uraian} ${a.kategori} ${a.jenis}`.toLowerCase().includes(q));box.hidden=false;
+box.innerHTML=l.map(a=>`<button type="button" data-u="${esc(a.uraian)}"><b>${esc(a.uraian)}</b><small>${esc(a.jenis)}, ${esc(a.kategori)}, nilai ${esc(a.nilai)}</small></button>`).join('')||`<p>${o.akhlak.length?'Uraian tidak ditemukan':'Master Akhlak masih kosong'}</p>`};
+const pakai=v=>{u.value=v;box.hidden=true;hitung()};
+u.onfocus=()=>tampil('');u.oninput=()=>tampil(u.value);
+u.onkeydown=e=>{if(e.key==='Escape'){box.hidden=true;e.preventDefault()}if(e.key==='Enter'){e.preventDefault();const b=box.querySelector('[data-u]');if(b&&!box.hidden)pakai(b.dataset.u)}};
+box.onclick=e=>{const b=e.target.closest('[data-u]');if(b)pakai(b.dataset.u)}}
+F.idsantri.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();hitung()}};
 if(t==='perizinan')$('#ft').onchange=async e=>{const file=e.target.files[0];f.foto='';if(!file)return;try{const g=await createImageBitmap(file),k=Math.min(1,1280/Math.max(g.width,g.height)),c=document.createElement('canvas');c.width=g.width*k;c.height=g.height*k;c.getContext('2d').drawImage(g,0,0,c.width,c.height);f.foto=c.toDataURL('image/jpeg',.7)}catch{toast('Foto tidak bisa dibaca',false)}};
 if(page!=='scan')$('#sq').onclick=async()=>{await stop2();cam2=new Html5Qrcode('cam2');cam2.start({facingMode:'environment'},{fps:10,qrbox:200},q=>{F.idsantri.value=q.trim();hitung();audio();bunyi(F.nama_santri.value?'ok':'err');stop2()}).catch(()=>toast('Kamera tidak aktif',false))};
 f.onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;const row=Object.fromEntries(new FormData(f));if(f.foto)row.foto=f.foto;Object.keys(row).forEach(k=>{if(k.startsWith('tgl_'))row[k]=row[k].replace('T',' ')});
